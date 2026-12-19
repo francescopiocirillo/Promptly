@@ -4,11 +4,13 @@
   <p><strong>A keyboard shortcut for your prompt library.</strong></p>
   <p>Save a prompt once. Find it by keyword from any app. Paste it when you're ready.</p>
   <p>
-    <a href="https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0/Promptly-1.2.0-macOS-arm64.zip"><strong>↓ Download Promptly for Mac</strong></a><br>
-    <sub>Apple Silicon · macOS 12 or later · v1.2.0 · 4.9 MB ZIP</sub>
+    <a href="https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0/Promptly-1.2.0-macOS-arm64.zip"><strong>↓ Download for Mac</strong></a> &nbsp; · &nbsp;
+    <a href="https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0-windows/Promptly-Windows-x64-Setup.exe"><strong>↓ Download for Windows</strong></a><br>
+    <sub>Apple Silicon · Windows x64 · v1.2.0</sub>
   </p>
   <p>
-    <a href="#install-on-macos">Install</a> ·
+    <a href="#install-on-macos">Mac setup</a> ·
+    <a href="#install-on-windows">Windows setup</a> ·
     <a href="#quick-copy">Quick Copy</a> ·
     <a href="#build-on-macos">Build on macOS</a> ·
     <a href="#your-data">Your data</a> ·
@@ -18,7 +20,7 @@
     <source media="(prefers-color-scheme: dark)" srcset="docs/dark.png">
     <img src="docs/light.png" alt="Promptly showing nine starter prompts, with favorites, color-coded categories and tags in the sidebar" width="100%">
   </picture>
-  <p><sub>macOS · Tauri 2 · Rust · SQLite &nbsp; / &nbsp; <a href="docs/light.png">Light</a> · <a href="docs/dark.png">Dark</a></sub></p>
+  <p><sub>macOS · Windows · Tauri 2 · Rust · SQLite &nbsp; / &nbsp; <a href="docs/light.png">Light</a> · <a href="docs/dark.png">Dark</a></sub></p>
 </div>
 
 ## Install on macOS
@@ -31,9 +33,19 @@ This download is for **Apple Silicon** Macs only. The app is locally signed and 
 
 [Release notes](https://github.com/francescopiocirillo/Promptly/releases/tag/v1.2.0) · [SHA-256 checksum](https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0/SHA256SUMS.txt)
 
+## Install on Windows
+
+1. [Download the x64 installer](https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0-windows/Promptly-Windows-x64-Setup.exe) for 64-bit Windows 10 or 11.
+2. Run **Promptly-Windows-x64-Setup.exe**. Setup installs for your account and can download Microsoft Edge WebView2 if it is missing.
+3. Launch Promptly and press **Ctrl + Shift + Space** to open Quick Copy. Type `review`, press **Enter**, then paste with **Ctrl + V**.
+
+Prefer to skip installation? [Download the standalone executable](https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0-windows/Promptly-Windows-x64.exe). It uses the same local library and requires the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). If you use launch at login, move the executable to its permanent folder first.
+
+Both files are unsigned. Windows may show an unknown publisher warning. [Check the SHA-256 hashes](https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0-windows/SHA256SUMS-Windows.txt) against the file you downloaded. See the [Windows release notes](https://github.com/francescopiocirillo/Promptly/releases/tag/v1.2.0-windows) for details.
+
 ## Quick Copy
 
-Imagine you're reviewing a pull request and want to reuse your code review prompt. With Promptly running, press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>Space</kbd> and type `review`. Press <kbd>Enter</kbd> to copy the prompt and close the picker. Use <kbd>⌘</kbd> <kbd>V</kbd> wherever you want the text.
+Imagine you're reviewing a pull request and want to reuse your code review prompt. Open Quick Copy and type `review`. Press <kbd>Enter</kbd> to copy the prompt and close the picker. Paste it wherever you want the text.
 
 <p align="center">
   <img src="docs/quick.png" width="620" alt="Typing re in Quick Copy brings up Rewrite for clarity, Code review and Short video ideas">
@@ -41,16 +53,17 @@ Imagine you're reviewing a pull request and want to reuse your code review promp
 
 Exact keywords rank first. If you forget a keyword, search for a word in the title, prompt, category or tags. The leading slash is optional.
 
-| Action | macOS |
-| --- | --- |
-| Open Quick Copy from any app | <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>Space</kbd> |
-| Move through results | <kbd>↑</kbd> or <kbd>↓</kbd> |
-| Copy and close | <kbd>Enter</kbd> or <kbd>⌘</kbd> <kbd>C</kbd> |
-| Close without copying | <kbd>Esc</kbd> |
-| Search the library | <kbd>⌘</kbd> <kbd>K</kbd> |
-| Create a prompt | <kbd>⌘</kbd> <kbd>N</kbd> |
+| Action | macOS | Windows |
+| --- | --- | --- |
+| Open Quick Copy from any app | ⌘ Shift Space | Ctrl + Shift + Space |
+| Move through results | ↑ or ↓ | ↑ or ↓ |
+| Copy and close | Enter or ⌘ C | Enter or Ctrl + C |
+| Paste in the destination app | ⌘ V | Ctrl + V |
+| Close without copying | Esc | Esc |
+| Search the library | ⌘ K | Ctrl + K |
+| Create a prompt | ⌘ N | Ctrl + N |
 
-If another app uses the shortcut, choose a different one in **Settings → Global shortcut**. Closing the library keeps Promptly in the menu bar. Launch at login is optional.
+If another app uses the shortcut, choose a different one in **Settings → Global shortcut**. Closing the library keeps Promptly in the Mac menu bar or Windows system tray. Launch at login is optional.
 
 ## Make the library yours
 
@@ -71,13 +84,18 @@ open dist/Promptly.app
 
 The script builds a release binary and signs the app locally. The bundle is **ad hoc signed and not notarized by Apple**. Quit any running copy before switching builds. If you move the app to Applications, enable launch at login after the move.
 
-Windows support is experimental. The Windows code has not been built or tested for this version. See the [development guide](docs/DEVELOPMENT.md#windows) for prerequisites.
+For Windows builds, see the [development guide](docs/DEVELOPMENT.md#windows) and [Windows CI results](https://github.com/francescopiocirillo/Promptly/actions/workflows/windows.yml).
 
 ## Your data
 
 Promptly works offline. It has no account, cloud sync, telemetry or AI API calls. Copying replaces your system clipboard. You decide when to paste, and the app needs no macOS Accessibility permission.
 
-The Mac library lives in `~/Library/Application Support/it.promptly.desktop/prompts.sqlite`. Updates preserve existing prompts, keywords, categories and tags, including their original language.
+| Platform | Local library |
+| --- | --- |
+| macOS | `~/Library/Application Support/it.promptly.desktop/prompts.sqlite` |
+| Windows | `%APPDATA%\it.promptly.windows\prompts.sqlite` |
+
+Updates preserve existing prompts, keywords, categories and tags, including their original language.
 
 Use **Settings → Export** to save a JSON backup. **Import replaces the current library** after confirmation. Export first if you want to keep both versions. The database and exports are unencrypted, so keep secrets out of your prompts.
 

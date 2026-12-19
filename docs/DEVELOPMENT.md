@@ -22,14 +22,26 @@ For a native smoke test, open a blank TextEdit document and press Command + Shif
 
 ## Windows
 
-The Windows implementation uses Win32 for window focus and arboard for clipboard access. It still needs native validation. Install Rust with the MSVC toolchain, Visual Studio Build Tools with Desktop development with C++, the Windows SDK and WebView2. From the repository root, run the following in PowerShell.
+Install Rust with the x64 MSVC toolchain, Visual Studio Build Tools with Desktop development with C++, the Windows SDK and Microsoft Edge WebView2. Building the installer also requires Node.js and npm for the Tauri CLI.
+
+From the repository root in PowerShell, build and run the standalone app with these commands.
 
 ```powershell
 cargo build --manifest-path src-tauri/Cargo.toml --release --locked
 .\src-tauri\target\release\promptly.exe
 ```
 
-The default shortcut is Ctrl + Shift + Space. Check registration, tray behavior and clipboard handling on a real Windows desktop before distributing a build.
+Quit Promptly from the tray before packaging or switching builds. The following command generates a per-user installer in `src-tauri/target/release/bundle/nsis/`.
+
+```powershell
+npx --yes @tauri-apps/cli@2 build --bundles nsis --ci -- --locked
+```
+
+The [Windows workflow](../.github/workflows/windows.yml) runs the UI suite in Chrome, checks Unicode clipboard round trips, installs the resulting package on an isolated runner, launches the app, verifies that WebView2 initializes SQLite and checks single-instance behavior. The native clipboard test is opt-in because it replaces clipboard contents.
+
+The [Quick Copy workflow](../.github/workflows/quick-copy.yml) tests the published standalone executable against a separate Windows Forms window. Update the release URL and pinned SHA-256 digest together when publishing a new version.
+
+For an interactive check, open Notepad and press Ctrl + Shift + Space. Type `review`, press Enter and then Ctrl + V. Confirm that the prompt appears exactly once. Close the library window and repeat with the app in the system tray. Try an alternate shortcut in Settings if the default is already assigned.
 
 ## UI tests
 
