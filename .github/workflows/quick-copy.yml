@@ -58,7 +58,7 @@ jobs:
             $box.Focus()
             Wait-Until { [Desktop]::GetForegroundWindow() -eq $form.Handle } 'No interactive test desktop'
             Set-Clipboard -Value 'unchanged'
-            [System.Windows.Forms.SendKeys]::SendWait('^+{SPACE}')
+            [System.Windows.Forms.SendKeys]::SendWait('^+ ')
             Wait-Until { [Desktop]::ForegroundPid() -eq $app.Id } 'Quick Copy did not take focus'
             Write-Host 'Global shortcut activated Promptly'
             Start-Sleep -Milliseconds 750
