@@ -1,0 +1,76 @@
+name: Windows Quick Copy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/quick-copy.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  quick-copy:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the standalone release
+        shell: pwsh
+        run: |
+          Invoke-WebRequest 'https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0-windows/Promptly-Windows-x64.exe' -OutFile Promptly.exe
+          if ((Get-FileHash Promptly.exe).Hash -ne '35080598d809dc3674e6a9d8b488f5dbfcc213daa5d8462052095a5ac580eaa9') {
+            throw 'Unexpected release digest'
+          }
+      - name: Exercise the global shortcut from a separate Windows Forms window
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type @'
+          using System;
+          using System.Runtime.InteropServices;
+          public class Desktop {
+            [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+            [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint pid);
+            public static uint ForegroundPid() {
+              uint pid;
+              GetWindowThreadProcessId(GetForegroundWindow(), out pid);
+              return pid;
+            }
+          }
+          '@
+          function Wait-Until([scriptblock]$Condition, [string]$Failure) {
+            for ($i=0; $i -lt 100; $i++) {
+              [System.Windows.Forms.Application]::DoEvents()
+              if (& $Condition) { return }
+              Start-Sleep -Milliseconds 100
+            }
+            throw $Failure
+          }
+          $app = Start-Process .\Promptly.exe -PassThru
+          $form = New-Object System.Windows.Forms.Form
+          $box = New-Object System.Windows.Forms.TextBox
+          $box.Multiline = $true
+          $form.Controls.Add($box)
+          try {
+            Wait-Until { Test-Path "$env:APPDATA\it.promptly.windows\prompts.sqlite" } 'App startup timed out'
+            Start-Sleep -Seconds 4
+            $form.Show()
+            $form.Activate()
+            $box.Focus()
+            Wait-Until { [Desktop]::GetForegroundWindow() -eq $form.Handle } 'No interactive test desktop'
+            Set-Clipboard -Value 'unchanged'
+            [System.Windows.Forms.SendKeys]::SendWait('^+{SPACE}')
+            Wait-Until { [Desktop]::ForegroundPid() -eq $app.Id } 'Quick Copy did not take focus'
+            Write-Host 'Global shortcut activated Promptly'
+            Start-Sleep -Milliseconds 750
+            [System.Windows.Forms.SendKeys]::SendWait('review{ENTER}')
+            Wait-Until { (Get-Clipboard -Raw) -like 'Review the code below*' } 'Keyword copy failed'
+            Write-Host 'Keyword search and Enter copied the expected sample'
+            Wait-Until { [Desktop]::GetForegroundWindow() -eq $form.Handle } 'Focus did not return'
+            if ($box.Text) { throw 'Unexpected automatic insertion' }
+            $box.Paste()
+            if ($box.Text -notlike 'Review the code below*') { throw 'Paste failed' }
+            Write-Host 'Focus returned to the calling window and manual paste passed'
+          } finally {
+            $form.Dispose()
+            if (!$app.HasExited) { $app.Kill() }
+          }
