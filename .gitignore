@@ -1,0 +1,16 @@
+.DS_Store
+*.app/
+*.dmg
+*.zip
+target/
+src-tauri/gen/
+node_modules/
+.env
+.env.*
+*.sqlite*
+*.db
+Promptly*.json
+*.pem
+*.p12
+*.key
+dist/

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Quick Copy</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="icons.js"></script>
+    <script defer src="shared.js"></script>
+    <script defer src="quick.js"></script>
+  </head>
+  <body class="quick">
+    <label
+      ><span data-icon="search"></span
+      ><input
+        id="query"
+        placeholder="Find a prompt or type /keyword"
+        autocomplete="off"
+        spellcheck="false"
+      /><kbd>Esc</kbd></label
+    >
+    <section id="results"></section>
+    <footer>
+      <span id="hint"></span><button class="primary" id="go">Copy</button>
+    </footer>
+  </body>
+</html>

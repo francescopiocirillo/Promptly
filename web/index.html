@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Promptly</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="icons.js"></script>
+    <script defer src="shared.js"></script>
+    <script defer src="main.js"></script>
+  </head>
+  <body>
+    <aside>
+      <header><span class="logo" data-icon="layers"></span>Promptly</header>
+      <nav id="nav"></nav>
+      <div class="foot">
+        <button data-act="quick">
+          <span data-icon="command"></span>Quick Copy <kbd id="keys"></kbd>
+        </button>
+        <button data-act="settings">
+          <span data-icon="settings"></span>Settings
+        </button>
+      </div>
+    </aside>
+    <main>
+      <div class="bar">
+        <label class="search"
+          ><span data-icon="search"></span
+          ><input
+            type="search"
+            id="search"
+            placeholder="Search by title, keyword or tag"
+            autocomplete="off" /><kbd id="find"></kbd></label
+        ><button class="primary" data-act="new">
+          <span data-icon="plus"></span>New prompt
+        </button>
+      </div>
+      <div class="heading">
+        <h1 id="heading"></h1>
+        <span id="count"></span
+        ><button
+          data-act="rename"
+          title="Edit category"
+          id="rename"
+          data-icon="folder-pen"
+        ></button>
+        <div class="sort">
+          <span data-icon="arrow-down-wide-narrow"></span
+          ><select id="sort" aria-label="Sort by">
+            <option value="updated">Last edited</option>
+            <option value="name">Title A–Z</option>
+            <option value="used">Last used</option>
+            <option value="hits">Most used</option></select
+          ><span data-icon="chevron-down"></span>
+        </div>
+        <div id="view">
+          <button title="Grid" data-act="grid" data-icon="grid-2x2"></button
+          ><button title="List" data-act="list" data-icon="list"></button>
+        </div>
+      </div>
+      <div id="filter"></div>
+      <section id="cards"></section>
+    </main>
+    <dialog></dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>
