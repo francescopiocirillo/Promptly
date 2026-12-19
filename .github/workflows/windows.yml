@@ -1,0 +1,53 @@
+name: Windows x64
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'src-tauri/**'
+      - 'tests/**'
+      - '.github/workflows/windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test UI in Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright-core@1.52.0
+          $env:CHROME = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+          node tests/ui.cjs
+      - name: Build Windows installer
+        run: |
+          rustup default stable-x86_64-pc-windows-msvc
+          npx --yes @tauri-apps/cli@2 build --bundles nsis --ci -- --locked
+          if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+          New-Item -ItemType Directory -Path dist
+          $installer = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe
+          Copy-Item $installer.FullName dist/Promptly-Windows-x64-Setup.exe
+          Copy-Item src-tauri/target/release/promptly.exe dist/Promptly-Windows-x64.exe
+      - name: Test native Windows clipboard
+        run: cargo test --manifest-path src-tauri/Cargo.toml --release --locked -- clipboard_round_trip --ignored
+      - name: Test installation and startup
+        run: ./tests/windows.ps1 -Installer (Resolve-Path dist/Promptly-Windows-x64-Setup.exe)
+      - name: Compute checksums
+        run: |
+          Get-ChildItem dist/*.exe | ForEach-Object {
+            "$((Get-FileHash $_.FullName).Hash.ToLower())  $($_.Name)"
+          } | Set-Content dist/SHA256SUMS-Windows.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Promptly-Windows-x64
+          path: dist/
+          if-no-files-found: error

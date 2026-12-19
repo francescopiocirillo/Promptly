@@ -37,3 +37,15 @@ mod win {
 }
 #[cfg(windows)]
 pub use win::*;
+
+#[cfg(all(test, windows))]
+mod tests {
+    #[test]
+    #[ignore = "Uses the clipboard of an isolated Windows runner"]
+    fn clipboard_round_trip() {
+        let prompt = "Review the changes — café 📋";
+        assert!(super::copy(prompt));
+        let text = arboard::Clipboard::new().unwrap().get_text().unwrap();
+        assert_eq!(text, prompt);
+    }
+}

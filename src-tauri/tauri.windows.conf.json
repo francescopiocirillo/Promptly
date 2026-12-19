@@ -1,0 +1,15 @@
+{
+  "identifier": "it.promptly.windows",
+  "bundle": {
+    "targets": ["nsis"],
+    "publisher": "Francesco Pio Cirillo",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "languages": ["English"]
+      },
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true }
+    }
+  }
+}

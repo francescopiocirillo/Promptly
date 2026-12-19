@@ -821,3 +821,11 @@ footer {
     border-right: 1px solid var(--line);
   }
 }
+.windows .foot button[data-act="quick"] {
+  flex-wrap: wrap;
+  row-gap: 5px;
+}
+.windows .foot kbd {
+  margin-left: 25px;
+  flex-basis: max-content;
+}

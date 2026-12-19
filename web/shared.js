@@ -4,6 +4,7 @@ const {
   event: { listen },
 } = window.__TAURI__;
 const mac = navigator.platform.includes("Mac");
+document.documentElement.classList.toggle("windows", !mac);
 const mod = mac ? "⌘" : "Ctrl+";
 const esc = (s) =>
   String(s ?? "").replace(
