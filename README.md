@@ -4,6 +4,11 @@
   <p><strong>A keyboard shortcut for your prompt library.</strong></p>
   <p>Save a prompt once. Find it by keyword from any app. Paste it when you're ready.</p>
   <p>
+    <a href="https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0/Promptly-1.2.0-macOS-arm64.zip"><strong>↓ Download Promptly for Mac</strong></a><br>
+    <sub>Apple Silicon · macOS 12 or later · v1.2.0 · 4.9 MB ZIP</sub>
+  </p>
+  <p>
+    <a href="#install-on-macos">Install</a> ·
     <a href="#quick-copy">Quick Copy</a> ·
     <a href="#build-on-macos">Build on macOS</a> ·
     <a href="#your-data">Your data</a> ·
@@ -15,6 +20,16 @@
   </picture>
   <p><sub>macOS · Tauri 2 · Rust · SQLite &nbsp; / &nbsp; <a href="docs/light.png">Light</a> · <a href="docs/dark.png">Dark</a></sub></p>
 </div>
+
+## Install on macOS
+
+1. [Download the Mac app](https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0/Promptly-1.2.0-macOS-arm64.zip) and unzip it.
+2. Quit any running copy of Promptly, then drag **Promptly.app** into **Applications**.
+3. Open Promptly and try [Quick Copy](#quick-copy).
+
+This download is for **Apple Silicon** Macs only. The app is locally signed and has not been notarized by Apple, so macOS may block the first launch. You can also [build it from source](#build-on-macos).
+
+[Release notes](https://github.com/francescopiocirillo/Promptly/releases/tag/v1.2.0) · [SHA-256 checksum](https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0/SHA256SUMS.txt)
 
 ## Quick Copy
 
