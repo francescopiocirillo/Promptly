@@ -19,7 +19,11 @@ struct Store(Mutex<Connection>, AtomicIsize, Mutex<String>);
 fn err(e: impl ToString) -> String {
     e.to_string()
 }
+// Only the library participates in the Dock. Quick Copy can take focus
+// while Promptly remains a menu bar application.
 fn library(app: &AppHandle) {
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
     let w = app.get_webview_window("main").unwrap();
     let _ = w.unminimize();
     let _ = w.show();
@@ -180,7 +184,14 @@ fn main() {
         .on_window_event(|w, event| match event {
             tauri::WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
-                let _ = w.hide();
+                if w.label() == "quick" {
+                    dismiss(w.app_handle().clone());
+                } else if w.hide().is_ok() {
+                    #[cfg(target_os = "macos")]
+                    let _ = w
+                        .app_handle()
+                        .set_activation_policy(tauri::ActivationPolicy::Accessory);
+                }
             }
             tauri::WindowEvent::Focused(false) if w.label() == "quick" => {
                 let _ = w.hide();
@@ -244,7 +255,11 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         tray = tray.icon(app.default_window_icon().unwrap().clone());
     }
     tray.build(app)?;
-    if !std::env::args().any(|a| a == "--hidden") {
+    if std::env::args().any(|a| a == "--hidden") {
+        #[cfg(target_os = "macos")]
+        app.handle()
+            .set_activation_policy(tauri::ActivationPolicy::Accessory)?;
+    } else {
         library(app.handle())
     }
     Ok(())
