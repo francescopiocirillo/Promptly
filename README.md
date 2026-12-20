@@ -4,9 +4,9 @@
   <p><strong>A keyboard shortcut for your prompt library.</strong></p>
   <p>Save a prompt once. Find it by keyword from any app. Paste it when you're ready.</p>
   <p>
-    <a href="https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0/Promptly-1.2.0-macOS-arm64.zip"><strong>↓ Download for Mac</strong></a> &nbsp; · &nbsp;
+    <a href="https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.1/Promptly-1.2.1-macOS-arm64.zip"><strong>↓ Download for Mac</strong></a> &nbsp; · &nbsp;
     <a href="https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0-windows/Promptly-Windows-x64-Setup.exe"><strong>↓ Download for Windows</strong></a><br>
-    <sub>Apple Silicon · Windows x64 · v1.2.0</sub>
+    <sub>Mac 1.2.1 · Apple Silicon &nbsp; / &nbsp; Windows 1.2.0 · x64</sub>
   </p>
   <p>
     <a href="#install-on-macos">Mac setup</a> ·
@@ -25,13 +25,13 @@
 
 ## Install on macOS
 
-1. [Download the Mac app](https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0/Promptly-1.2.0-macOS-arm64.zip) and unzip it.
+1. [Download the Mac app](https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.1/Promptly-1.2.1-macOS-arm64.zip) and unzip it.
 2. Quit any running copy of Promptly, then drag **Promptly.app** into **Applications**.
 3. Open Promptly and try [Quick Copy](#quick-copy).
 
 This download is for **Apple Silicon** Macs only. The app is locally signed and has not been notarized by Apple, so macOS may block the first launch. You can also [build it from source](#build-on-macos).
 
-[Release notes](https://github.com/francescopiocirillo/Promptly/releases/tag/v1.2.0) · [SHA-256 checksum](https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0/SHA256SUMS.txt)
+[Release notes](https://github.com/francescopiocirillo/Promptly/releases/tag/v1.2.1) · [SHA-256 checksum](https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.1/SHA256SUMS.txt)
 
 ## Install on Windows
 
@@ -63,7 +63,15 @@ Exact keywords rank first. If you forget a keyword, search for a word in the tit
 | Search the library | ⌘ K | Ctrl + K |
 | Create a prompt | ⌘ N | Ctrl + N |
 
-If another app uses the shortcut, choose a different one in **Settings → Global shortcut**. Closing the library keeps Promptly in the Mac menu bar or Windows system tray. Launch at login is optional.
+If another app uses the shortcut, choose a different one in **Settings → Global shortcut**.
+
+## Keep Quick Copy running in the background
+
+Close the library with the red close button on macOS or **X** on Windows. The window disappears from the Dock or taskbar and your Quick Copy shortcut stays active. Minimizing the window keeps it on the Dock or taskbar.
+
+- **Open the library again** from the Promptly icon in the Mac menu bar or Windows system tray. Choose **Open Promptly**.
+- **Start in the background** by enabling **Settings → Launch in the background at login**.
+- **Stop Promptly** with **Quit Promptly**. This also releases the global shortcut.
 
 ## Make the library yours
 
