@@ -30,6 +30,7 @@ jobs:
           public class Desktop {
             [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
             [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint pid);
+            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hwnd);
             public static uint ForegroundPid() {
               uint pid;
               GetWindowThreadProcessId(GetForegroundWindow(), out pid);
@@ -55,8 +56,10 @@ jobs:
             Start-Sleep -Seconds 4
             $app.Refresh()
             if ($app.MainWindowHandle -eq [IntPtr]::Zero) { throw 'Library not visible at startup' }
+            $library = $app.MainWindowHandle
+            Write-Host "Closing window $library with title $($app.MainWindowTitle)"
             if (!$app.CloseMainWindow()) { throw 'Could not request window close' }
-            Wait-Until { $app.Refresh(); !$app.HasExited -and $app.MainWindowHandle -eq [IntPtr]::Zero } 'Library did not hide'
+            Wait-Until { if ($app.HasExited) { throw "Process exited on close" }; ![Desktop]::IsWindowVisible($library) } 'Library did not hide'
             Write-Host 'Closing the library kept Promptly running without a visible main window'
             $form.Show()
             $form.Activate()
@@ -73,13 +76,13 @@ jobs:
             Wait-Until { [Desktop]::GetForegroundWindow() -eq $form.Handle } 'Focus did not return'
             if ($box.Text) { throw 'Unexpected automatic insertion' }
             $app.Refresh()
-            if ($app.MainWindowHandle -ne [IntPtr]::Zero) { throw 'Copy unexpectedly restored the library' }
+            if ([Desktop]::IsWindowVisible($library)) { throw 'Copy unexpectedly restored the library' }
             $box.Paste()
             if ($box.Text -notlike 'Review the code below*') { throw 'Paste failed' }
             Write-Host 'Focus returned to the calling window and manual paste passed'
             $again = Start-Process .\Promptly.exe -PassThru
             if (!$again.WaitForExit(10000)) { throw 'Duplicate instance did not exit' }
-            Wait-Until { $app.Refresh(); $app.MainWindowHandle -ne [IntPtr]::Zero } 'Library did not reopen'
+            Wait-Until { [Desktop]::IsWindowVisible($library) } 'Library did not reopen'
             Write-Host 'Relaunch restored the same library process'
           } finally {
             $form.Dispose()
