@@ -52,7 +52,9 @@ async function send() {
     busy = false;
   }
 }
-input.oninput = update;
+input.oninput = () => {
+  if (db) update();
+};
 out.onclick = (e) => {
   const b = e.target.closest("button");
   if (b) {
@@ -86,4 +88,4 @@ document.onkeydown = (e) => {
 };
 listen("open-quick", openPanel);
 window.addEventListener("focus", () => input.focus());
-openPanel();
+openPanel().catch((e) => ($("#hint").textContent = String(e)));

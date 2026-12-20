@@ -2,7 +2,7 @@ const $ = (s) => document.querySelector(s);
 const {
   core: { invoke },
   event: { listen },
-} = window.__TAURI__;
+} = window.promptlyWeb || window.__TAURI__;
 const mac = navigator.platform.includes("Mac");
 document.documentElement.classList.toggle("windows", !mac);
 const mod = mac ? "⌘" : "Ctrl+";

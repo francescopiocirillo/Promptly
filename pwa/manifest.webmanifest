@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "Promptly — Prompt Library",
+  "short_name": "Promptly",
+  "description": "Organize, search and copy your personal prompts offline.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17232d",
+  "theme_color": "#17232d",
+  "icons": [
+    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Quick Copy",
+      "url": "./quick.html",
+      "icons": [{ "src": "icons/192.png", "sizes": "192x192" }]
+    },
+    { "name": "New prompt", "url": "./?new=1" }
+  ]
+}

@@ -1,7 +1,9 @@
 let db,
   page = "all",
   tag = "",
-  view = localStorage.view || "grid",
+  view =
+    (window.promptlyWeb ? localStorage.promptlyView : localStorage.view) ||
+    "grid",
   timer,
   sys,
   serial = Promise.resolve();
@@ -29,6 +31,11 @@ function failure(e) {
 window.addEventListener("unhandledrejection", (e) => failure(e.reason));
 function commit(fn) {
   const task = serial.then(async () => {
+    if (window.promptlyWeb) {
+      db = await window.promptlyWeb.change(fn);
+      render();
+      return;
+    }
     const next = structuredClone(db);
     fn(next);
     await invoke("save_data", { data: next });
@@ -174,6 +181,12 @@ function edit(p, duplicate = false) {
       ];
       await commit((d) => {
         const old = d.items.find((x) => x.id === id);
+        if (p && !duplicate && (!old || old.updated !== p.updated))
+          throw "This prompt changed elsewhere. Reopen it before saving.";
+        if (d.items.some((x) => x.id !== id && norm(x.key) === norm(v.key)))
+          throw "This keyword is already in use.";
+        if (v.cat && !d.cats.some((c) => c.id === v.cat))
+          throw "This category was removed. Select another one.";
         const next = {
           star: false,
           hits: 0,
@@ -281,6 +294,7 @@ function validate(d) {
     throw "Invalid Promptly backup.";
 }
 async function settings() {
+  if (window.promptlyWeb) return window.promptlyWeb.settings();
   sys = await invoke("status");
   dialog(
     "Settings",
@@ -332,7 +346,7 @@ document.onclick = async (e) => {
       break;
     case "grid":
     case "list":
-      localStorage.view = view = a;
+      localStorage[window.promptlyWeb ? "promptlyView" : "view"] = view = a;
       render();
       break;
     case "new":
@@ -420,6 +434,7 @@ document.onclick = async (e) => {
       } catch {
         throw "Invalid file. Choose a Promptly backup.";
       }
+      if (window.promptlyWeb) return window.promptlyWeb.restore(data);
       dialog(
         "Restore library?",
         `<p>This will replace your library with ${data.items.length} prompts and ${data.cats.length} categories. Export a backup first to keep your current library.</p>`,
@@ -451,12 +466,12 @@ document.onkeydown = (e) => {
   ]
     .filter(Boolean)
     .join("+");
-  if (combo === sys?.key) {
+  if (combo === sys?.key && !(window.promptlyWeb && modal.open)) {
     e.preventDefault();
     if (!e.repeat) invoke("open_quick");
     return;
   }
-  if (mac && e.metaKey && e.key === "q") {
+  if (!window.promptlyWeb && mac && e.metaKey && e.key === "q") {
     e.preventDefault();
     invoke("exit_app");
     return;
@@ -492,6 +507,7 @@ async function start() {
   sys = await invoke("status");
   await listen("used", ({ payload }) => used(payload));
   render();
+  window.promptlyWeb?.mount();
   if (!sys.key) toast("Choose an available shortcut in Settings");
 }
 start().catch((e) => {
