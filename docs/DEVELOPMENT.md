@@ -57,3 +57,26 @@ Set `PREVIEW="$PWD/docs/"` alongside `CHROME` to regenerate the README screensho
 ## Storage
 
 The library is a single versioned JSON document inside SQLite. The size limit is 32 MB of compact JSON. The Mac app deliberately keeps its original storage folder across bundle ID changes. Test destructive import scenarios on a disposable library. Keep database files and personal exports out of commits.
+
+## Promptly Web
+
+The PWA and Tauri share the library UI in `web/`. The web build adds a browser adapter, responsive styles, a manifest and a service worker. It exclusively copies allowlisted public assets into `dist/site`. The desktop build does not depend on the web deployment.
+
+```sh
+python3 pwa/build.py
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/site
+```
+
+Open [localhost](http://127.0.0.1:8080/) and check **Settings → Ready offline**. Close all Promptly tabs to let a newer service worker activate. The cache name is based on the content of all shipped files. Library records live in IndexedDB and are independent of this cache.
+
+Run the test below after installing playwright-core as described above. It uses a temporary HTTP server and a disposable browser context. Clipboard calls are intercepted for this suite. To check a deployed build, set `PWA_URL` to its HTTPS URL including the trailing slash.
+
+```sh
+CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node pwa/test.cjs
+```
+
+### Publishing
+
+The [Pages workflow](../.github/workflows/pages.yml) builds, tests and deploys the site on changes to the PWA, shared frontend or extension on main. The deployment includes `Promptly-Quick-Copy.zip`. Unzip that archive to test the complete extension, including the icons added by the build. The launcher points to the production Pages URL. For a fork, change the picker URL in `extension/launcher.js` before building.
+
+The web library uses a single versioned record and atomic read/write transactions. A BroadcastChannel refreshes other open windows in the same profile. Origin storage is shared with other pages served from the same GitHub Pages host. No private prompts or JSON exports belong in the repository.

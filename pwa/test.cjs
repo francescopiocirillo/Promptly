@@ -71,7 +71,18 @@ const srv = http.createServer((req, res) => {
     await p.goto(url);
     await p.waitForSelector("article");
     assert.equal(await p.locator("article").count(), 9);
-    await p.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    await p.evaluate(async () => {
+      const sw = navigator.serviceWorker;
+      await Promise.race([
+        new Promise((resolve) => {
+          if (sw.controller) resolve();
+          else sw.addEventListener("controllerchange", resolve, { once: true });
+        }),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Offline cache failed")), 15000),
+        ),
+      ]);
+    });
     console.log("Offline cache active");
     if (process.env.PREVIEW)
       await p.screenshot({ path: process.env.PREVIEW + "phone.png" });

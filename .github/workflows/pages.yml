@@ -21,6 +21,10 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 pwa/build.py
+      - name: Test mobile layout, backups and offline access
+        run: |
+          npm install --no-save --package-lock=false playwright-core@1.52.0
+          CHROME="$(command -v google-chrome)" node pwa/test.cjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/site
