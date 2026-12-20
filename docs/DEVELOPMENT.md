@@ -4,6 +4,19 @@
 
 ## Project layout
 
+Promptly has one interface and two runtimes. Both desktop targets load `web/` directly through Tauri. The PWA build copies that interface and loads `pwa/browser.js` before `web/shared.js`. Shared scripts use the same `invoke` and `listen` API in both runtimes. When adding a shared command, implement it in both adapters and test both paths.
+
+| Target | Entry point | Output | Verification |
+| --- | --- | --- | --- |
+| [macOS](#macos) | [build-mac.sh](../build-mac.sh) | `dist/Promptly.app` | Local signature and TextEdit smoke test |
+| [Windows](#windows) | [Windows workflow](../.github/workflows/windows.yml) | Standalone EXE and NSIS installer | Install, launch, clipboard and Quick Copy tests |
+| [Web](#promptly-web) | [pwa/build.py](../pwa/build.py) | `dist/site/` on GitHub Pages | [pwa/test.cjs](../pwa/test.cjs) |
+| Optional web launcher | [extension/launcher.js](../extension/launcher.js) | `dist/site/Promptly-Quick-Copy.zip` | Load unpacked in a disposable browser profile |
+
+The launcher opens the deployed web picker in the current browser profile. It has no storage adapter of its own.
+
+### Source files
+
 | Path | Responsibility |
 | --- | --- |
 | `web/main.js` | Library, editor, categories, settings and import validation |
@@ -12,6 +25,10 @@
 | `src-tauri/src/main.rs` | Tauri commands, shortcuts, menu bar, backup dialogs and SQLite |
 | `src-tauri/src/platform.rs` | Platform-specific clipboard and focus handling |
 | `src-tauri/src/clipboard.m` | AppKit integration for macOS |
+| `pwa/browser.js` | Web commands, IndexedDB, install controls and backup handling |
+| `pwa/sw.js` | Offline caching and updates |
+| `pwa/mobile.css` | Responsive web layouts |
+| `extension/manifest.json` | Launcher version and suggested global shortcuts |
 | `tests/ui.cjs` | Browser tests with an isolated, simulated Tauri bridge |
 
 ## macOS
@@ -54,7 +71,7 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node tests
 
 Set `PREVIEW="$PWD/docs/"` alongside `CHROME` to regenerate the README screenshots. The test uses an isolated browser context with sample data. It covers duplicate keywords, persistence across reloads, search ranking, category removal, favorites, list view, settings and copying with Enter. It does not exercise OS shortcuts or write to the real clipboard.
 
-## Storage
+## Desktop storage
 
 The library is a single versioned JSON document inside SQLite. The size limit is 32 MB of compact JSON. The Mac app deliberately keeps its original storage folder across bundle ID changes. Test destructive import scenarios on a disposable library. Keep database files and personal exports out of commits.
 
@@ -80,3 +97,9 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node pwa/t
 The [Pages workflow](../.github/workflows/pages.yml) builds, tests and deploys the site on changes to the PWA, shared frontend or extension on main. The deployment includes `Promptly-Quick-Copy.zip`. Unzip that archive to test the complete extension, including the icons added by the build. The launcher points to the production Pages URL. For a fork, change the picker URL in `extension/launcher.js` before building.
 
 The web library uses a single versioned record and atomic read/write transactions. A BroadcastChannel refreshes other open windows in the same profile. Origin storage is shared with other pages served from the same GitHub Pages host. No private prompts or JSON exports belong in the repository.
+
+## Release checklist
+
+- **Desktop** · Check the built version and architecture. Publish the tested binary and checksums under the platform tag. Keep older download URLs intact. Update the matching row and setup links in the [README](../README.md#choose-your-version). Link back to that table in every release so users can always find the other targets.
+- **Web** · Check the Pages workflow, then test the live URL online and offline. The service worker revision identifies the deployed assets. Web deployments do not require a desktop version bump.
+- **Extension** · Bump the manifest version when changing the launcher, update the README and test the ZIP from Pages. Check that the popup finds a sample keyword in the same profile and closes on copy.

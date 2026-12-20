@@ -2,23 +2,32 @@
   <img src="src-tauri/icons/icon.png" width="92" alt="">
   <h1>Promptly</h1>
   <p><strong>A keyboard shortcut for your prompt library.</strong></p>
-  <p>Save a prompt once. Find it by keyword from any app. Paste it when you're ready.</p>
-  <p>
-    <a href="https://francescopiocirillo.github.io/Promptly/"><strong>Open Promptly Web ↗</strong></a> &nbsp; · &nbsp;
-    <a href="https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.1/Promptly-1.2.1-macOS-arm64.zip"><strong>↓ Download for Mac</strong></a> &nbsp; · &nbsp;
-    <a href="https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0-windows/Promptly-Windows-x64-Setup.exe"><strong>↓ Download for Windows</strong></a><br>
-    <sub>Mac 1.2.1 · Apple Silicon &nbsp; / &nbsp; Windows 1.2.0 · x64</sub>
-  </p>
-  <p>
-    <a href="#web-and-mobile">Web &amp; mobile</a> ·
-    <a href="#browser-extension">Extension</a> ·
-    <a href="#install-on-macos">Mac setup</a> ·
-    <a href="#install-on-windows">Windows setup</a> ·
-    <a href="#quick-copy">Quick Copy</a> ·
-    <a href="#build-on-macos">Build on macOS</a> ·
-    <a href="#your-data">Your data</a> ·
-    <a href="docs/DEVELOPMENT.md">Development</a>
-  </p>
+  <p>Find a prompt by keyword, copy it with Enter and paste it where you need it.</p>
+  <p><a href="#quick-copy">Quick Copy</a> · <a href="#your-data">Backups &amp; privacy</a> · <a href="docs/DEVELOPMENT.md">Development</a></p>
+</div>
+
+## Choose your version
+
+| Version | Get started | Quick Copy |
+| --- | --- | --- |
+| **macOS** · Apple Silicon, macOS 12+ | [Download 1.2.1 (ZIP)](https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.1/Promptly-1.2.1-macOS-arm64.zip) · [Setup](#install-on-macos) | ⌘ Shift Space from any app |
+| **Windows** · Windows 10 or 11, x64 | [Download 1.2.0 (EXE)](https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0-windows/Promptly-Windows-x64-Setup.exe) · [Setup & standalone](#install-on-windows) | Ctrl + Shift + Space from any app |
+| **Web (PWA)** · Desktop, tablet or phone | [Open Promptly Web ↗](https://francescopiocirillo.github.io/Promptly/) · [Install for offline use](#web-and-mobile) | Keyboard button or in-app shortcut |
+
+Choose a desktop app to keep Quick Copy running after closing the library. Choose Web to start in a browser or use Promptly on your phone. The optional [Chrome and Edge extension](#browser-extension) adds a global shortcut to the web library on desktop.
+
+**Switching versions?** Each keeps its own local library. [Transfer prompts with a JSON backup](#your-data). There is no automatic sync.
+
+<details>
+<summary>How updates work</summary>
+
+Mac and Windows ship independently. GitHub’s “Latest” badge applies to one release across the whole repository. Use the table above to find the current download for your platform. To update, quit Promptly and install the new build for the same platform.
+
+Web updates ship through GitHub Pages. After a new version downloads, close all Promptly Web tabs and windows, then reopen the app. To update the unpacked extension, extract the latest ZIP into the same folder and click **Reload** on the browser’s extensions page.
+
+</details>
+
+<div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/dark.png">
     <img src="docs/light.png" alt="Promptly showing nine starter prompts, with favorites, color-coded categories and tags in the sidebar" width="100%">
@@ -44,9 +53,11 @@ Your web library stays in the current browser profile. It does not automatically
 
 ## Browser extension
 
+**Quick Copy 1.0.0** uses the web library in the same browser profile. It has no separate library and cannot read your desktop database.
+
 [Download Quick Copy for Chrome and Edge](https://francescopiocirillo.github.io/Promptly/Promptly-Quick-Copy.zip) to bring up the web picker while another app is active. The extension is optional. The desktop app already includes its own global shortcut.
 
-1. Unzip the file into a permanent folder. This is an unpacked extension, not a store listing.
+1. Unzip the file into a permanent folder. The extension is distributed as an unpacked folder.
 2. In the **same desktop browser profile** as Promptly Web, open `chrome://extensions` or `edge://extensions`. Enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`.
 3. Open **Keyboard shortcuts** on the extensions page. Confirm that **Open Quick Copy** has a shortcut and select **Global** if available. The suggested keys are **⌘ Shift 9** on Mac and **Ctrl + Shift + 9** on Windows. Change them if another app uses them.
 4. Keep the browser running. Press the shortcut or click the extension icon, enter a keyword and press **Enter**. Paste manually where you need the text.
@@ -74,6 +85,8 @@ Prefer to skip installation? [Download the standalone executable](https://github
 Both files are unsigned. Windows may show an unknown publisher warning. [Check the SHA-256 hashes](https://github.com/francescopiocirillo/Promptly/releases/download/v1.2.0-windows/SHA256SUMS-Windows.txt) against the file you downloaded. See the [Windows release notes](https://github.com/francescopiocirillo/Promptly/releases/tag/v1.2.0-windows) for details.
 
 ## Quick Copy
+
+In the web app, use the keyboard button or change **Settings → Quick Copy shortcut in this app**. The shortcuts below apply to the desktop apps.
 
 Imagine you're reviewing a pull request and want to reuse your code review prompt. Open Quick Copy and type `review`. Press <kbd>Enter</kbd> to copy the prompt and close the picker. Paste it wherever you want the text.
 
@@ -110,6 +123,8 @@ Close the library with the red close button on macOS or **X** on Windows. The wi
 - **Find what you use most.** Star favorites, browse recent copies or sort by usage. Switch between cards and a compact list.
 
 ## Build on macOS
+
+See the [project map](docs/DEVELOPMENT.md#project-layout) for the shared interface, both desktop targets, the PWA and its launcher.
 
 The Mac build has been tested on Apple Silicon. You need Xcode Command Line Tools and a [stable Rust toolchain](https://rustup.rs/). The frontend ships with the source, so building the app requires no Node.js setup.
 
