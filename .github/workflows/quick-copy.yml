@@ -53,6 +53,11 @@ jobs:
           try {
             Wait-Until { Test-Path "$env:APPDATA\it.promptly.windows\prompts.sqlite" } 'App startup timed out'
             Start-Sleep -Seconds 4
+            $app.Refresh()
+            if ($app.MainWindowHandle -eq [IntPtr]::Zero) { throw 'Library not visible at startup' }
+            if (!$app.CloseMainWindow()) { throw 'Could not request window close' }
+            Wait-Until { $app.Refresh(); !$app.HasExited -and $app.MainWindowHandle -eq [IntPtr]::Zero } 'Library did not hide'
+            Write-Host 'Closing the library kept Promptly running without a visible main window'
             $form.Show()
             $form.Activate()
             $box.Focus()
@@ -67,9 +72,15 @@ jobs:
             Write-Host 'Keyword search and Enter copied the expected sample'
             Wait-Until { [Desktop]::GetForegroundWindow() -eq $form.Handle } 'Focus did not return'
             if ($box.Text) { throw 'Unexpected automatic insertion' }
+            $app.Refresh()
+            if ($app.MainWindowHandle -ne [IntPtr]::Zero) { throw 'Copy unexpectedly restored the library' }
             $box.Paste()
             if ($box.Text -notlike 'Review the code below*') { throw 'Paste failed' }
             Write-Host 'Focus returned to the calling window and manual paste passed'
+            $again = Start-Process .\Promptly.exe -PassThru
+            if (!$again.WaitForExit(10000)) { throw 'Duplicate instance did not exit' }
+            Wait-Until { $app.Refresh(); $app.MainWindowHandle -ne [IntPtr]::Zero } 'Library did not reopen'
+            Write-Host 'Relaunch restored the same library process'
           } finally {
             $form.Dispose()
             if (!$app.HasExited) { $app.Kill() }
