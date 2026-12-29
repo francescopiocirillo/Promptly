@@ -69,6 +69,12 @@ const srv = http.createServer((req, res) => {
     const p = await c.newPage();
     const click = (s) => p.locator(s).first().click();
     await p.goto(url);
+    // An explicit relative manifest id resolves against the origin root.
+    // Let Chrome use the full start URL so sibling Pages apps stay separate.
+    const session = await c.newCDPSession(p);
+    const { appId } = await session.send("Page.getAppId");
+    assert.equal(appId, url, "PWA identity must include the project path");
+    await session.detach();
     await p.waitForSelector("article");
     assert.equal(await p.locator("article").count(), 9);
     await p.evaluate(async () => {
