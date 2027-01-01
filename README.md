@@ -156,3 +156,7 @@ Use **Settings → Export** to save a JSON backup. **Desktop import replaces the
 ## Credits
 
 Built with [Tauri](https://tauri.app/) and [SQLite](https://sqlite.org/). The interface uses [Inter](web/Inter-LICENSE.txt) and [Lucide](web/Lucide-LICENSE.txt), both bundled locally.
+
+## License
+
+MIT
